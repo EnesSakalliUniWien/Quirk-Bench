@@ -158,6 +158,48 @@ export function sliceCircuit(
 }
 
 /**
+ * Whether a gate outside the range relies on one inside it, and so changes when the range's gates
+ * are moved into a gate of their own: a control acts on every gate of its column, and an input
+ * gate feeds the gates of its column that read it.
+ *
+ * shortcut: a sticky input read by a later column is not checked; its reader shows as disabled.
+ *
+ * @param {!CircuitDefinition} circuit
+ * @param {!CircuitRange} range
+ * @returns {!boolean}
+ */
+export function hasOutsideDependents(circuit, range) {
+  const within = (row) => row >= range.wireStart && row < range.wireEnd;
+  for (
+    let col = range.colStart;
+    col < Math.min(range.colEnd, circuit.columns.length);
+    col++
+  ) {
+    const gates = circuit.columns[col].gates;
+    const control = gates.some((gate, row) => within(row) && gate?.isControl());
+    const inputs = new Set(
+      gates.flatMap((gate, row) =>
+        gate && within(row)
+          ? gate.customColumnContextProvider(row, gate).map((e) => e.key)
+          : [],
+      ),
+    );
+    if (
+      gates.some(
+        (gate, row) =>
+          gate &&
+          !within(row) &&
+          (control ||
+            [...gate.getUnmetContextKeys()].some((key) => inputs.has(key))),
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * What the range's gates rely on from outside it, and so lose when the range is copied or made
  * into a gate: a control on another wire of their column, the other half of a swap, and inputs no
  * gate inside the range provides.

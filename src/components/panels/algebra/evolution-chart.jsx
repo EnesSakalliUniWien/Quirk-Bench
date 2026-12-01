@@ -3,6 +3,7 @@ import { bin } from "../../../base/Format.js";
 import { prefersReducedMotion } from "../../../browser/reducedMotion.js";
 import { Matrix } from "../../../engine/math/matrix/Matrix.js";
 import { DataView } from "../../math/data-view.jsx";
+import { Button } from "../../ui/button.jsx";
 import { useWheelScrollsSideways } from "./useWheelScrollsSideways.js";
 
 /** The evolution chart is at most this tall; past it basis states share rows of pixels. */
@@ -40,19 +41,23 @@ function centreHorizontally(scroller, left, width) {
  * @param {!{states: !Array.<!Matrix>, wireCount: !int, current: !int,
  *     formatKet: (undefined|!function(!int): !string)}} props
  */
-function EvolutionChart({ states, wireCount, current, formatKet }) {
+function EvolutionChart({ states, wireCount, current, formatKet, onSeek }) {
   const descriptionId = useId();
   const scrollerRef = useRef(null);
   useWheelScrollsSideways(scrollerRef);
   const size = 1 << wireCount;
-  const cell = Math.max(6, Math.min(16, Math.floor(256 / size)));
+  const cell = Math.max(6, Math.min(onSeek ? 24 : 16, Math.floor(256 / size)));
   const height = Math.min(size * cell, EVOLUTION_MAX_HEIGHT);
-  const column =
-    size * cell > EVOLUTION_MAX_HEIGHT ? EVOLUTION_PIXEL_COLUMN : cell;
+  const column = onSeek
+    ? 56
+    : size * cell > EVOLUTION_MAX_HEIGHT
+      ? EVOLUTION_PIXEL_COLUMN
+      : cell;
   const labelled = size <= 16;
 
   // Column k is the state after step k.
   const evolution = useMemo(() => {
+    if (onSeek) return undefined;
     const steps = states.length;
     const buffer = new Float64Array(size * steps * 2);
     states.forEach((state, k) => {
@@ -63,7 +68,7 @@ function EvolutionChart({ states, wireCount, current, formatKet }) {
       }
     });
     return new Matrix(steps, size, buffer);
-  }, [states, size]);
+  }, [states, size, onSeek]);
 
   // The chart moves with the playhead, the way the step cards below it do.
   useEffect(() => {
@@ -98,9 +103,21 @@ function EvolutionChart({ states, wireCount, current, formatKet }) {
           "--evolution-row": `${cell}px`,
         }}
       >
-        <ol className="evolution-steps" aria-hidden="true">
+        <ol className="evolution-steps" aria-hidden={onSeek ? undefined : true}>
           {states.map((_, k) => (
-            <li key={k}>{k}</li>
+            <li key={k}>
+              {onSeek ? (
+                <Button
+                  aria-label={`Inspect column ${k}`}
+                  aria-pressed={k === current}
+                  onClick={() => onSeek(k)}
+                >
+                  {k}
+                </Button>
+              ) : (
+                k
+              )}
+            </li>
           ))}
         </ol>
         {labelled && (
@@ -113,15 +130,32 @@ function EvolutionChart({ states, wireCount, current, formatKet }) {
           </ol>
         )}
         <div className="evolution-plot">
-          <DataView
-            kind="state"
-            data={evolution}
-            width={states.length * column}
-            height={height}
-            options={{ wireCount }}
-            label={`Evolution of ${size} amplitudes over ${states.length - 1} circuit steps`}
-            describedBy={descriptionId}
-          />
+          {onSeek ? (
+            <div className="evolution-columns">
+              {states.map((state, index) => (
+                <DataView
+                  key={index}
+                  kind="state"
+                  data={state}
+                  width={column}
+                  height={height}
+                  options={{ wireCount }}
+                  label={`Joint-state amplitudes at column ${index}`}
+                  describedBy={descriptionId}
+                />
+              ))}
+            </div>
+          ) : (
+            <DataView
+              kind="state"
+              data={evolution}
+              width={states.length * column}
+              height={height}
+              options={{ wireCount }}
+              label={`Evolution of ${size} amplitudes over ${states.length - 1} circuit steps`}
+              describedBy={descriptionId}
+            />
+          )}
           <span
             className="evolution-current"
             aria-hidden="true"

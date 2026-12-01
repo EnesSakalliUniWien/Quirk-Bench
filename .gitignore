@@ -5,6 +5,10 @@
 .serena/
 .kilo/
 .chunkhound/
+.chunkhound.json
+.codex/
+.playwright-mcp/
+startup_error.log
 PRODUCT.md
 
 # Dependencies and build output.

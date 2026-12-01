@@ -3,6 +3,7 @@ import { useStore } from "zustand";
 import { appStore } from "../../../state/appStore.js";
 import { menuAnchorStyle } from "./menuAnchorStyle.js";
 import {
+  wrapSelectionInLoop,
   copySelection,
   cutSelection,
   deleteSelection,
@@ -83,6 +84,13 @@ function SelectionMenu({ host }) {
                 onClick={() => makeGateFromSelection(actions)}
               >
                 Create Gate…
+              </Menu.Item>
+              <Menu.Item
+                className="app-menu-item"
+                data-action="wrap-loop"
+                onClick={() => wrapSelectionInLoop(actions)}
+              >
+                Wrap in for loop
               </Menu.Item>
               <Menu.Item
                 className="app-menu-item"

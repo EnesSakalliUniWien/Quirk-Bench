@@ -753,12 +753,11 @@ test("Bloch sliders show an unfilled track at zero", async (browser) => {
 
 test("closing the Bloch panel releases its figures' render surfaces", async (browser) => {
   await withQuirkPage(browser, { cols: [["H"], ["Bloch"]] }, async (page) => {
-    // Each surface listens for pointer moves on the whole document, and holds a WebGL context
-    // beside it. Left behind, a few openings cost the circuit its own context.
+    // Each surface owns a pagehide listener; pointer listeners belong to the shared renderer.
     const session = await page.createCDPSession();
-    const pointerMoveListeners = async () => {
+    const surfaceListeners = async () => {
       const { result } = await session.send("Runtime.evaluate", {
-        expression: "document",
+        expression: "window",
       });
       const { listeners } = await session.send(
         "DOMDebugger.getEventListeners",
@@ -767,28 +766,37 @@ test("closing the Bloch panel releases its figures' render surfaces", async (bro
       await session.send("Runtime.releaseObject", {
         objectId: result.objectId,
       });
-      return listeners.filter((listener) => listener.type === "pointermove")
+      return listeners.filter((listener) => listener.type === "pagehide")
         .length;
     };
-    const settled = async (expected) => {
+    const settled = async (accept) => {
       const deadline = Date.now() + TEST_TIMEOUT_MILLIS;
-      let count = await pointerMoveListeners();
-      while (count !== expected && Date.now() < deadline) {
+      let count = await surfaceListeners();
+      while (!accept(count) && Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 50));
-        count = await pointerMoveListeners();
+        count = await surfaceListeners();
       }
       return count;
     };
-    const closed = await pointerMoveListeners();
+    await page.waitForFunction(() => {
+      const canvases = [
+        ...document.querySelectorAll(".state-evolution canvas"),
+      ];
+      return (
+        canvases.length > 0 &&
+        canvases.every((canvas) => canvas.dataset.painted === "true")
+      );
+    });
+    const closed = await surfaceListeners();
     await openBlochAt(page, 1);
     assert.ok(
-      (await pointerMoveListeners()) > closed,
+      (await settled((count) => count > closed)) > closed,
       "The open figures must hold surfaces to release.",
     );
     for (let opening = 0; opening < 3; opening++) {
       if (opening > 0) await openBlochAt(page, 1);
       await closePanel(page, "bloch");
-      assert.equal(await settled(closed), closed);
+      assert.equal(await settled((count) => count === closed), closed);
     }
   });
 });

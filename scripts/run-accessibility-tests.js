@@ -70,6 +70,7 @@ try {
     ["qubits", "qubits"],
     ["registers", "registers"],
     ["algebra", "algebra"],
+    ["loops", "loops"],
     ["tape", "tape"],
     ["export", "export"],
   ]) {
@@ -81,6 +82,12 @@ try {
       async (page) => {
         await page.click(`#${button}-button`);
         await waitForPanel(page, panel, true);
+        if (panel === "loops") {
+          await page.click("#new-loop");
+          await page.click(".loop-assign-current");
+          await page.click(".loop-analyse");
+          await page.waitForSelector(".loop-position");
+        }
         await scan(page, `desktop ${panel}`);
         if (panel === "gate-param") {
           await page.click(".parameter-targets button");

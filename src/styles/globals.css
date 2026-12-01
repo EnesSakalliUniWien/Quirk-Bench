@@ -23,6 +23,7 @@
 @import "./panels/shared/responsive.css";
 @import "./panels/tape.css";
 @import "./panels/state.css";
+@import "./panels/loops.css";
 @import "./panels/complex-display.css";
 @import "./panels/shared/debug.css";
 @import "./panels/algebra/steps.css";

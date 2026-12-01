@@ -40,9 +40,17 @@ function releaseGone(except) {
  * @param {function(): boolean=} isCurrent Whether the painting is still wanted. It is asked before the
  *     scene is described and again just before it is drawn into the canvas, which a painting that is
  *     no longer wanted leaves as it is.
+ * @param {!number=} scale Drawing scale multiplier (defaults to 1).
  * @returns {!Promise.<boolean>} Whether the canvas now shows the painting.
  */
-async function paintInto(canvas, width, height, draw, isCurrent = () => true) {
+async function paintInto(
+  canvas,
+  width,
+  height,
+  draw,
+  isCurrent = () => true,
+  scale = 1,
+) {
   if (!isCurrent()) return false;
   releaseGone(canvas);
   // Nothing paints once the last panel has closed, and its scenes would stay for the renderer's life.
@@ -51,7 +59,7 @@ async function paintInto(canvas, width, height, draw, isCurrent = () => true) {
   const surface = RenderSurface.forCanvas(canvas);
   painted.set(canvas, surface);
   try {
-    draw(surface.beginCssFrame(width, height));
+    draw(surface.beginCssFrame(width, height, scale));
     await surface.render(surface.view, isCurrent);
   } catch (error) {
     // The next painting starts a scene afresh, on a renderer that has not failed.

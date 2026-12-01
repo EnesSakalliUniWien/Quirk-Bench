@@ -89,6 +89,7 @@ test("renders the circuit controls as a button toolbar", async (browser) => {
       "qubits-button",
       "registers-button",
       "algebra-button",
+      "loops-button",
       "tape-button",
       "export-button",
       "clear-all-button",
@@ -116,6 +117,7 @@ test("renders the circuit controls as a button toolbar", async (browser) => {
       "Qubits",
       "Registers",
       "Algebra",
+      "For loops",
       "Recordings",
       "Export",
       "Clear all",
@@ -294,6 +296,7 @@ test("toolbar overflow keeps readouts in Inspect and utilities reachable at ever
           "Qubits",
           "Registers",
           "Algebra",
+          "For loops",
           "Recordings",
         ],
       );
@@ -373,6 +376,7 @@ test("Inspect offers a stable labeled route to every analysis panel", async (bro
       "Qubits",
       "Registers",
       "Algebra",
+      "For loops",
       "Recordings",
     ]);
     await page.click('[data-inspect-panel="state"]');

@@ -314,3 +314,26 @@ test("Apple Control-primary click opens the gate menu without a live drag", asyn
     await waitForCircuit(page, { cols: [[1, "X"]] });
   });
 });
+
+test("the gate menu wraps a gate in a for loop named after it", async (browser) => {
+  await withQuirkPage(browser, { cols: [["H"]] }, async (page) => {
+    const gate = await firstGateCentre(page, 2);
+    await page.mouse.click(gate.x, gate.y, { button: "right" });
+    await chooseFromGateMenu(page, "wrap-loop");
+    await waitForCircuit(page, {
+      cols: [
+        [
+          {
+            name: "H",
+            container: {
+              kind: "for-loop",
+              body: { cols: [["H"]] },
+              iterations: 2,
+              expanded: true,
+            },
+          },
+        ],
+      ],
+    });
+  });
+});

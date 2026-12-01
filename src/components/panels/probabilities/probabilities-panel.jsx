@@ -16,7 +16,8 @@ import {
 import { prefersReducedMotion } from "../../../browser/reducedMotion.js";
 import { appStore } from "../../../state/appStore.js";
 import { useWheelScrollsSideways } from "../algebra/useWheelScrollsSideways.js";
-import { usePlayheadStats } from "../shared/usePlayheadStats.js";
+import { useAnalysisSeek } from "../loops/loop-analysis.jsx";
+import { useAnalysisResult as usePlayheadStats } from "../loops/loop-analysis.jsx";
 import {
   MAX_ROWS,
   probabilitiesOf,
@@ -236,7 +237,7 @@ function StepTable({ table, stops, current, onSeek }) {
  */
 function ProbabilitiesPanel() {
   const sample = usePlayheadStats();
-  const playhead = useStore(appStore, (s) => s.playhead);
+  const seekAnalysis = useAnalysisSeek();
   const [layout, setLayout] = useState(
     /** @type {"index" | "grouped"} */ ("index"),
   );
@@ -349,7 +350,7 @@ function ProbabilitiesPanel() {
                   table={table}
                   stops={stops}
                   current={current}
-                  onSeek={(column) => playhead?.seek(column)}
+                  onSeek={(column) => seekAnalysis(column)}
                 />
               ))}
           </Tabs.Panel>

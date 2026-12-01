@@ -13,6 +13,7 @@ import { observeStore } from "../../base/valueStore.js";
 import { prefersReducedMotion } from "../../browser/reducedMotion.js";
 import { Animation } from "../../config/Animation.js";
 import { appStore } from "../../state/appStore.js";
+import { loopStore } from "../../state/loopStore.js";
 import { DIAL_RADIUS, sectorPath } from "./cycleDial.js";
 import { SpeedMenu } from "./speed-menu.jsx";
 
@@ -60,6 +61,7 @@ function holdTitle(hold, speed) {
  */
 function TimeLane() {
   const animates = useStore(appStore, (s) => s.cycleAnimates);
+  const loopTimed = useStore(loopStore, (s) => s.timed);
   const hold = useStore(appStore, (s) => s.cycleHold);
   const controls = useStore(appStore, (s) => s.cycleControls);
   const deps = useStore(appStore, (s) => s.panelDeps);
@@ -70,7 +72,8 @@ function TimeLane() {
   const scrubRef = useRef(null);
   const dragging = useRef(/** @type {number | undefined} */ (undefined));
 
-  const live = animates && controls !== undefined && deps !== undefined;
+  const live =
+    (animates || loopTimed) && controls !== undefined && deps !== undefined;
   useEffect(() => {
     const release = (event) => {
       if (event.type === "blur" || event.pointerId === dragging.current)
@@ -92,7 +95,7 @@ function TimeLane() {
     }
     let lastValue;
     let lastSector;
-    return observeStore(deps.mostRecentStats).subscribe((stats) => {
+    const show = (stats) => {
       const value = stats.time.toFixed(2);
       // A 512th of a turn is finer than the dial's pixels; finer writes would change nothing.
       const sector = Math.round(stats.time * 512) / 512;
@@ -108,8 +111,17 @@ function TimeLane() {
         }
         lastSector = sector;
       }
-    });
-  }, [live, deps]);
+    };
+    if (loopTimed) {
+      const update = () => {
+        const sample = loopStore.getState().analysis;
+        if (sample) show({ time: sample.phase });
+      };
+      update();
+      return loopStore.subscribe(update);
+    }
+    return observeStore(deps.mostRecentStats).subscribe(show);
+  }, [live, deps, loopTimed]);
 
   const running = hold === undefined;
   const usersToMove = running || hold === "paused";

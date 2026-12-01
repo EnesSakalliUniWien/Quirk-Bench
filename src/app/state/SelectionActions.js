@@ -1,8 +1,11 @@
 import { GateColumn } from "../../circuit/model/GateColumn.js";
+import { CircuitDefinition } from "../../circuit/model/CircuitDefinition.js";
+import { circuitContainer } from "../../circuit/CircuitContainer.js";
 import { Simulation } from "../../config/Simulation.js";
 import {
   expandToWholeGates,
   gatesMeetingRange,
+  hasOutsideDependents,
   occupiedColumns,
   outsideDependencies,
   sliceCircuit,
@@ -106,6 +109,59 @@ class SelectionActions {
   clear() {
     if (this._store.getState().circuitSelection !== undefined) {
       this._store.setState({ circuitSelection: undefined });
+    }
+  }
+
+  wrapInLoop() {
+    const range = this.range();
+    if (!range) return { error: "Select a subcircuit first." };
+    const definition = this.current();
+    if (outsideDependencies(definition, range).length)
+      return {
+        error:
+          "Include the controls, swap partners, and input ranges before creating a loop.",
+      };
+    if (hasOutsideDependents(definition, range))
+      return {
+        error:
+          "Include the gates that use this selection's controls or inputs before creating a loop.",
+      };
+    try {
+      const sliced = sliceCircuit(definition, range);
+      const body = new CircuitDefinition(
+        sliced.numWires,
+        sliced.columns,
+        0,
+        new Map(),
+        definition.customGateSet,
+      );
+      const meeting = gatesMeetingRange(definition, range);
+      const gate = circuitContainer(body, {
+        name:
+          meeting.length === 1
+            ? meeting[0].gate.symbol || "Subcircuit"
+            : "Subcircuit",
+        iterations: 2,
+        expanded: true,
+      });
+      const inside = new Set(meeting.map(({ col, row }) => `${col}:${row}`));
+      const columns = definition.columns.map(
+        (column, col) =>
+          new GateColumn(
+            column.gates.map((original, row) =>
+              col === range.colStart && row === range.wireStart
+                ? gate
+                : inside.has(`${col}:${row}`)
+                  ? undefined
+                  : original,
+            ),
+          ),
+      );
+      this._commit(definition.withColumns(columns));
+      this.clear();
+      return { col: range.colStart, row: range.wireStart };
+    } catch (error) {
+      return { error: error.message };
     }
   }
 

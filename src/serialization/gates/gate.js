@@ -15,6 +15,7 @@
  */
 
 import { CustomGateSet } from "../../circuit/model/CustomGateSet.js";
+import { circuitContainer } from "../../circuit/CircuitContainer.js";
 import { GateBuilder } from "../../circuit/model/Gate.js";
 import { Gates } from "../../gates/AllGates.js";
 import { describe } from "../../base/Describe.js";
@@ -49,6 +50,23 @@ function toJson_Gate(gate, context = new CustomGateSet()) {
   }
 
   const found = Gates.findKnownGateById(gate.serializedId, context);
+  if (["for-loop", "subcircuit"].includes(gate.tag?.kind)) {
+    const { kind, body, iterations, expanded } = gate.tag;
+    const bodyContext = body.customGateSet.gates.every(
+      (g) => context.findGateWithSerializedId(g.serializedId) === g,
+    )
+      ? context
+      : undefined;
+    return {
+      name: gate.symbol,
+      container: {
+        kind,
+        body: toJson_CircuitDefinition(body, bodyContext),
+        iterations,
+        expanded,
+      },
+    };
+  }
   if (found === gate) {
     return gate.serializedId;
   }
@@ -126,6 +144,25 @@ function fromJson_Gate(json, context = new CustomGateSet()) {
  */
 function fromJson_ActiveGate(json, props, context) {
   try {
+    if (json.container !== undefined) {
+      const { kind, body, iterations, expanded } = json.container;
+      if (kind === "for-loop" && !Number.isSafeInteger(iterations))
+        throw new Error("A for loop requires whole iterations.");
+      if (!["for-loop", "subcircuit"].includes(kind))
+        throw new Error("Unknown circuit container.");
+      return circuitContainer(
+        // A circuit read back has at least two wires; the container spans only its body's.
+        fromJson_CircuitDefinition(
+          body,
+          body.gates ? undefined : context,
+        ).withMinimumWireCount(),
+        {
+          name: props.symbol,
+          iterations: kind === "for-loop" ? iterations : undefined,
+          expanded,
+        },
+      );
+    }
     if (props.matrix !== undefined) {
       return fromJson_Gate_Matrix(props);
     }

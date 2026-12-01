@@ -1,5 +1,6 @@
 import {
   BracketsIcon,
+  Repeat2Icon,
   CassetteTapeIcon,
   ChartColumnIcon,
   DownloadIcon,
@@ -14,6 +15,7 @@ import {
   WandSparklesIcon,
 } from "lucide-react";
 
+import { LoopsPanel } from "./loops/loops-panel.jsx";
 import { ComplexDisplayPanel } from "./complex-display/complex-display-panel.jsx";
 import { TapePanel } from "./tape/tape-panel.jsx";
 import { AlgebraPanel } from "./algebra/algebra-panel.jsx";
@@ -70,6 +72,7 @@ import { createPanelComponent } from "./shared/panel-wrapper.jsx";
  *     floating: (undefined|!{width: !int, height: !int})}>}
  */
 const PANELS = {
+  loops: { title: "For loops", icon: Repeat2Icon, component: LoopsPanel },
   tape: { title: "Recordings", icon: CassetteTapeIcon, component: TapePanel },
   circuit: {
     title: "Circuit",

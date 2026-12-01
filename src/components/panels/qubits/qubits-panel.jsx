@@ -4,7 +4,7 @@ import { blochReading } from "../../../engine/math/bloch.js";
 
 import { wireLabel } from "../../../circuit/registerLabels.js";
 import { qubitReadings } from "../../../engine/simulation/qubitMarginals.js";
-import { usePlayheadStats } from "../shared/usePlayheadStats.js";
+import { useAnalysisResult as usePlayheadStats } from "../loops/loop-analysis.jsx";
 
 /**
  * @param {!number} v

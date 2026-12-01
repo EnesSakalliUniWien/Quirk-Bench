@@ -6,6 +6,7 @@ import { Dock } from "./dock.jsx";
 import { AppToolbar } from "./toolbar/app-toolbar.jsx";
 import { TransportBar } from "./toolbar/transport-bar.jsx";
 import { IconProvider } from "./ui/icon.jsx";
+import { LoopAnalysis } from "./panels/loops/loop-analysis.jsx";
 import { Toasts } from "./ui/toasts.jsx";
 
 /**
@@ -45,6 +46,7 @@ function App() {
           <TransportBar />
         </header>
         <Dock />
+        <LoopAnalysis />
       </div>
       <Toasts />
     </IconProvider>

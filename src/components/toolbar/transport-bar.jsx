@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { appStore } from "../../state/appStore.js";
+import { loopStore } from "../../state/loopStore.js";
 
 /**
  * The transport follows the OP-1's keys: the arrows that move the playhead are drawn as outlines,
@@ -61,14 +62,15 @@ function useSpaceTogglesPlayback() {
       }
       ev.preventDefault();
       const stepsMoving = playheadState.playing;
-      const timeMoving = cycleAnimates && cycleHold === undefined;
+      const timeAvailable = cycleAnimates || loopStore.getState().timed;
+      const timeMoving = timeAvailable && cycleHold === undefined;
       if (stepsMoving || timeMoving) {
         if (stepsMoving) playhead.togglePlay();
         if (timeMoving) cycleControls?.toggle();
         paused = { steps: stepsMoving, time: timeMoving };
         return;
       }
-      if (paused.time && cycleAnimates && cycleHold === "paused")
+      if (paused.time && timeAvailable && cycleHold === "paused")
         cycleControls?.toggle();
       if (paused.steps || !paused.time) playhead.togglePlay();
       paused = { steps: false, time: false };

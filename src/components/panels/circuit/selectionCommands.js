@@ -182,3 +182,9 @@ export {
   describeDependency,
   shortcut,
 };
+
+function wrapSelectionInLoop(actions) {
+  const result = actions.wrapInLoop();
+  if (result?.error) notify("Circuit unchanged", result.error);
+}
+export { wrapSelectionInLoop };

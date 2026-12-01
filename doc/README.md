@@ -129,6 +129,57 @@ notation and an explicit keyboard; **Raw expression** remains available. Unsuppo
 is reported locally. Typing undo stays in the input; Cancel preserves the circuit. Created
 matrix and circuit gates retain their operation, not an editable construction draft.
 
+**State evolution and for loops**
+
+The State evolution strip below Circuit follows Steps. Its rows represent joint basis states;
+disc radius encodes amplitude magnitude, and hand direction and colour encode phase. Click a
+column or scrub the strip to inspect it. Selecting a measurement shows the state before its
+column, the sampled result, and the state after the whole column. Unreached results stay hidden.
+Circuits containing deferred `Measure` use probability displays in this strip; Qubits supplies
+the measurement-aware Bloch vectors and purity. Time is independent of stepping.
+
+Open **Inspect → For loops**, create a box, and assign the current circuit, a selection, or a
+saved circuit gate. Each box keeps its own saved subcircuit and input state; later source edits
+do not change it. Selection assignment requires complete gates and their external controls,
+swap partners, and inputs. The input is the saved initial state, not the state at the selected
+column. Move boxes up/down to arrange them; their order does not connect their executions.
+
+- **Continue state** passes each iteration's output to the next, applying the initial state once.
+- **Restart state** starts each iteration from the saved input with its own reproducible sample.
+- **Step into** advances one internal column; **Step over** completes the current iteration
+  (or the next one when already at an iteration's end). Inspect iteration and Internal step
+  revisit a result without resampling. **New run** draws fresh measurement samples.
+- **Analyse** connects State, Probabilities, Qubits, and Algebra to that box. Their source banner
+  names the loop and iteration; **Return to circuit** restores the main circuit's analysis.
+  Time remains available while the selected loop has time-dependent gates, even if the source
+  circuit is cleared. The source circuit and its Steps position are not changed by loop analysis.
+
+**Place in circuit** appends a continue-state loop as a circuit container. It receives the state
+on its wires and passes its output to following gates; saved initial-state preparation is omitted.
+Alternatively, use **Wrap in for loop** on a gate or selection. Placed containers participate in
+undo/redo and circuit URLs. Restart-state boxes remain independent analyses.
+
+The gate menu offers **Expand subcircuit**, **Collapse subcircuit**, and **Step into subcircuit**
+for circuit subcircuits and placed loops. Independent loop boxes also offer **Expand subcircuits**
+and **Collapse subcircuits** for their body preview. The expanded drawing shows internal
+operations; inspection shows their full-circuit incoming state, highlights the
+operation, and identifies the iteration. **Step over iteration** completes that iteration. Edit
+Iterations in the inspection view. The four analysis panels follow internal steps without
+advancing Time. Expanding or collapsing the drawing preserves the operation.
+
+Deferred measurement must remain outside placed containers; sampled detectors are supported.
+Internal inspection refuses mixed columns whose swap pairs or before/after effects cannot be
+preserved by expansion; move those operations to separate columns. Expansion is limited to
+12 nesting levels. Space pauses/resumes a moving Time lane even when only a saved loop uses it.
+
+Independent loop boxes are saved in browser storage, separately from circuit URLs and recordings. Storage
+failures are reported. Analysis is bounded to 100 iterations, 512 expanded columns, and
+1,048,576 basis-state entries across the inspected history. Nested loops are refused once they
+repeat more than 10,000 operations in total. Invalid repeated operations are
+reported instead of silently skipped: for example, a Hadamard after deferred measurement remains
+unsupported by the simulator. The compact strip covers up to 8 wires, 128 columns, and 32,768
+history entries; larger histories remain available in the dedicated analysis panels.
+
 **Reading operation matrices**
 
 Open Algebra to follow each operation as its matrix times the expanded input state, alongside

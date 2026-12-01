@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useStore } from "zustand";
-import { appStore } from "../../../state/appStore.js";
+import { useAnalysisSeek } from "../loops/loop-analysis.jsx";
 import { Animation } from "../../../config/Animation.js";
 import { prefersReducedMotion } from "../../../browser/reducedMotion.js";
 import { Button } from "../../ui/button.jsx";
@@ -79,7 +78,7 @@ function MeasurementResult({ reading, step, onSeek }) {
 }
 
 function MeasurementResults({ sample }) {
-  const playhead = useStore(appStore, (state) => state.playhead);
+  const seek = useAnalysisSeek();
   const readings = useMemo(() => measurementReadings(sample), [sample]);
   if (readings.length === 0) return null;
   return (
@@ -91,7 +90,7 @@ function MeasurementResults({ sample }) {
             key={reading.key}
             reading={reading}
             step={sample.step}
-            onSeek={(step) => playhead?.seek(step)}
+            onSeek={seek}
           />
         ))}
       </ul>

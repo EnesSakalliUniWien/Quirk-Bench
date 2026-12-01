@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { AnalysisSource } from "../loops/loop-analysis.jsx";
 import { PanelVisibility } from "./usePanelVisibility.js";
 
 /**
@@ -32,6 +33,9 @@ function createPanelComponent(name, Component) {
     return (
       <PanelVisibility.Provider value={visible}>
         <div className="panel-scroll" data-panel-id={name}>
+          {["state", "probabilities", "qubits", "algebra"].includes(name) && (
+            <AnalysisSource />
+          )}
           <Component {...props} />
         </div>
       </PanelVisibility.Provider>

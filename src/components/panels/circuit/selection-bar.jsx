@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useReducer, useState } from "react";
 import { useStore } from "zustand";
 import {
+  RepeatIcon,
   CopyIcon,
   PowerIcon,
   PowerOffIcon,
@@ -13,6 +14,7 @@ import { appStore } from "../../../state/appStore.js";
 import { selectionRect } from "../../../editor/interaction/RangeSelection.js";
 import { Button } from "../../ui/button.jsx";
 import {
+  wrapSelectionInLoop,
   copySelection,
   cutSelection,
   deleteSelection,
@@ -158,6 +160,12 @@ function Bar({ deps, actions, host }) {
           icon={WandSparklesIcon}
           label="Create gate from selection"
           onClick={() => makeGateFromSelection(actions)}
+        />
+        <BarButton
+          action="wrap-loop"
+          icon={RepeatIcon}
+          label="Wrap selection in for loop"
+          onClick={() => wrapSelectionInLoop(actions)}
         />
         {/* The gate menu's switch, here too, so it needs no right click or touch and hold. */}
         {actions.allDeactivated() ? (

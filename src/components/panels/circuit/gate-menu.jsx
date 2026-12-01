@@ -1,8 +1,11 @@
+import { inspectCircuitGate } from "../../../state/circuitInspection.js";
+import { notify } from "../../ui/toasts.jsx";
 import { Menu } from "@base-ui/react/menu";
 import { useStore } from "zustand";
 import { appStore } from "../../../state/appStore.js";
 import { openPanel } from "../../dock.jsx";
 import { menuAnchorStyle } from "./menuAnchorStyle.js";
+import { wrapSelectionInLoop } from "./selectionCommands.js";
 
 /**
  * The menu a right click, a touch and hold, or the menu key opens on a gate, drawn inside the
@@ -24,6 +27,13 @@ function GateMenu({ host }) {
   const close = () => appStore.setState({ gateMenu: undefined });
   const anchor = menuAnchorStyle(host.current, menu);
   const gate = actions.gateAt(menu.col, menu.row) ?? menu.gate;
+  const change = (action) => {
+    try {
+      action();
+    } catch (error) {
+      notify("Circuit unchanged", error.message);
+    }
+  };
   const editParameter = () => {
     const current = actions.gateAt(menu.col, menu.row);
     if (current?.paramDialog === undefined) {
@@ -74,6 +84,56 @@ function GateMenu({ host }) {
                 }
               >
                 {gate.deactivated ? "Activate" : "Deactivate"}
+              </Menu.Item>
+              {gate.knownCircuit && (
+                <>
+                  <Menu.Item
+                    className="app-menu-item"
+                    data-action="expand"
+                    onClick={() =>
+                      change(() =>
+                        actions.setExpanded(
+                          menu.col,
+                          menu.row,
+                          !gate.tag?.expanded,
+                        ),
+                      )
+                    }
+                  >
+                    {gate.tag?.expanded
+                      ? "Collapse subcircuit"
+                      : "Expand subcircuit"}
+                  </Menu.Item>
+                  {!gate.deactivated &&
+                    actions
+                      .current()
+                      .gateAtLocIsDisabledReason(menu.col, menu.row) ===
+                      undefined && (
+                      <Menu.Item
+                        className="app-menu-item"
+                        data-action="inspect"
+                        onClick={() => inspectCircuitGate(menu.col, menu.row)}
+                      >
+                        Step into subcircuit
+                      </Menu.Item>
+                    )}
+                </>
+              )}
+              <Menu.Item
+                className="app-menu-item"
+                data-action="wrap-loop"
+                onClick={() => {
+                  const { selectionActions } = appStore.getState();
+                  selectionActions.select({
+                    colStart: menu.col,
+                    colEnd: menu.col + gate.width,
+                    wireStart: menu.row,
+                    wireEnd: menu.row + gate.height,
+                  });
+                  wrapSelectionInLoop(selectionActions);
+                }}
+              >
+                Wrap in for loop
               </Menu.Item>
               {gate.paramDialog !== undefined && (
                 <Menu.Item

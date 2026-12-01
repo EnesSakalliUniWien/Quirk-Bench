@@ -1,14 +1,13 @@
 import { BlochAnalysis } from "../../math/bloch-analysis.jsx";
 import { qubitMarginals } from "../../../engine/simulation/qubitMarginals.js";
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useStore } from "zustand";
 import { bin } from "../../../base/Format.js";
 import { prefersReducedMotion } from "../../../browser/reducedMotion.js";
 import { ketLabel } from "../../../circuit/registerLabels.js";
 import { Serializer } from "../../../serialization/Serializer.js";
-import { appStore } from "../../../state/appStore.js";
 import { useMatrixLayout } from "../../math/useMatrixLayout.js";
-import { useCompletedResult } from "../shared/usePlayheadStats.js";
+import { useAnalysisSeek } from "../loops/loop-analysis.jsx";
+import { useAnalysisResult as useCompletedResult } from "../loops/loop-analysis.jsx";
 import { useCircuitAlgebra } from "./useCircuitAlgebra.js";
 import { useWheelScrollsSideways } from "./useWheelScrollsSideways.js";
 import { EvolutionChart } from "./evolution-chart.jsx";
@@ -31,7 +30,7 @@ function AlgebraPanel() {
   const circuitStats = result?.fullStats;
   const playheadSample = result;
   const current = result?.step ?? 0;
-  const playhead = useStore(appStore, (s) => s.playhead);
+  const seekAnalysis = useAnalysisSeek();
   const algebra = useCircuitAlgebra(circuitStats, playheadSample?.wireCount);
   const trackRef = useRef(null);
   const ready = algebra !== undefined;
@@ -133,7 +132,7 @@ function AlgebraPanel() {
         : unchecked === 0
           ? "every matrix reproduces the simulated state"
           : `every checked matrix reproduces the simulated state; ${unchecked} too large to check`;
-  const seek = (step) => playhead?.seek(step);
+  const seek = (step) => seekAnalysis(step);
 
   return (
     <section

@@ -15,6 +15,7 @@
  */
 
 import { GateColumn } from "../../circuit/model/GateColumn.js";
+import { circuitContainer } from "../../circuit/CircuitContainer.js";
 
 /**
  * Edits to one gate in its slot: the ones the gate's menu offers, and the angle its dial turns.
@@ -73,6 +74,32 @@ class GateActions {
     return this.gateAt(col, row) === undefined
       ? false
       : this._replace(col, row, undefined);
+  }
+
+  setExpanded(col, row, expanded) {
+    const gate = this.gateAt(col, row);
+    if (!gate?.knownCircuit) return false;
+    const tag = gate.tag;
+    const replacement = circuitContainer(tag?.body ?? gate.knownCircuit, {
+      name: gate.symbol || gate.name,
+      iterations: tag?.kind === "for-loop" ? tag.iterations : undefined,
+      expanded,
+    }).withDeactivated(gate.deactivated);
+    return this._replace(col, row, replacement);
+  }
+
+  setLoopIterations(col, row, iterations) {
+    const gate = this.gateAt(col, row);
+    if (gate?.tag?.kind !== "for-loop") return false;
+    return this._replace(
+      col,
+      row,
+      circuitContainer(gate.tag.body, {
+        name: gate.symbol,
+        iterations,
+        expanded: gate.tag.expanded,
+      }).withDeactivated(gate.deactivated),
+    );
   }
 
   /**

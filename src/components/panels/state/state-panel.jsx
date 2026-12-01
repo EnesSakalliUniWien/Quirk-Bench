@@ -7,7 +7,7 @@ import { useCallback, useMemo } from "react";
 import { ketBitsHeader } from "../../../circuit/registerLabels.js";
 import { phaseColor } from "../../../config/CanvasTheme.js";
 import { stateTableRows } from "../../../engine/simulation/stateTableRows.js";
-import { usePlayheadStats } from "../shared/usePlayheadStats.js";
+import { useAnalysisResult as usePlayheadStats } from "../loops/loop-analysis.jsx";
 import { useVisibleRows } from "./useVisibleRows.js";
 import { MeasurementResults } from "./measurement-results.jsx";
 

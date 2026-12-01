@@ -1,0 +1,240 @@
+@layer components {
+  .circuit-inspection {
+    flex: 0 1 44%;
+    min-height: 0;
+    overflow: auto;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    background: var(--background);
+  }
+  .circuit-inspection label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .circuit-inspection input {
+    width: 6rem;
+  }
+  .inspection-navigation {
+    position: sticky;
+    top: -12px;
+    z-index: 1;
+    padding-block: 4px 8px;
+    background: var(--background);
+  }
+  .inspection-position {
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .loops-panel {
+    padding: 12px;
+  }
+  .loop-box {
+    padding: 12px;
+    margin-block: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-medium);
+    background: var(--card);
+  }
+  .loop-box[data-active="true"] {
+    outline: 2px solid var(--foreground);
+    outline-offset: 2px;
+  }
+  .loop-box-header,
+  .loop-actions,
+  .loop-fields,
+  .evolution-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .loop-box-header {
+    justify-content: space-between;
+  }
+  .loop-box-header h2 {
+    font-size: var(--text-heading);
+    margin: 0;
+  }
+  .loop-box label,
+  .evolution-measurement > label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .loop-box input,
+  .loop-box select,
+  .evolution-measurement select {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+  .loop-box select,
+  .evolution-measurement select {
+    min-height: 32px;
+    padding: 6px 9px;
+    color: var(--foreground);
+    background: var(--input-surface);
+    border: var(--border-width) solid var(--input);
+    border-radius: var(--radius-medium);
+    font: inherit;
+  }
+  .loop-fields {
+    margin-block: 12px;
+  }
+  .loop-count {
+    width: 6rem;
+  }
+  .loop-note,
+  .evolution-outcome,
+  .evolution-snapshot {
+    font-size: var(--text-small);
+  }
+  .loop-note {
+    color: var(--muted-foreground);
+    margin-block: 8px;
+  }
+  .loop-position {
+    font-variant-numeric: tabular-nums;
+  }
+  .loop-empty {
+    padding-block: 20px;
+    color: var(--muted-foreground);
+  }
+  .analysis-source {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-small);
+  }
+  .analysis-source p {
+    flex-basis: 100%;
+  }
+  .panel-scroll:has(> .analysis-source) {
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-scroll > .analysis-source {
+    flex: none;
+  }
+  .panel-scroll:has(> .analysis-source) > .state-panel {
+    flex: 1;
+    min-height: 0;
+  }
+  .state-evolution {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    background: var(--background);
+  }
+  .state-evolution > * {
+    flex-shrink: 0;
+  }
+  .state-evolution > .loop-note,
+  .state-evolution > .algebra-evolution,
+  .state-evolution > .evolution-probabilities,
+  .state-evolution > .evolution-seek {
+    order: 2;
+  }
+  .evolution-measurement {
+    margin-block: 8px;
+  }
+  .evolution-steps .ui-button {
+    width: 100%;
+  }
+  .evolution-columns {
+    display: flex;
+  }
+  .evolution-columns canvas {
+    flex: none;
+  }
+  @media (pointer: coarse) {
+    .loop-box select,
+    .evolution-measurement select,
+    .loop-box input {
+      min-height: 44px;
+    }
+  }
+  #circuit-area > .state-evolution {
+    flex: 0 1 auto;
+    max-height: 36%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .evolution-heading {
+    justify-content: space-between;
+    font-size: var(--text-small);
+  }
+  .state-evolution .algebra-evolution {
+    max-height: 160px;
+    overflow: auto;
+  }
+  .evolution-seek {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-block: 8px;
+    font-size: var(--text-small);
+  }
+  .evolution-seek input {
+    min-width: 0;
+    flex: 1;
+  }
+  .loop-box .evolution-seek {
+    flex-direction: row;
+  }
+  .evolution-comparison {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-block: 8px;
+  }
+  .evolution-snapshot {
+    margin: 0;
+    flex: 0 0 144px;
+  }
+  .evolution-snapshot figcaption {
+    margin-bottom: 4px;
+  }
+  .evolution-outcome {
+    display: flex;
+    flex: 1 1 160px;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 45ch;
+  }
+  .evolution-probabilities {
+    display: flex;
+    overflow: auto;
+    max-height: 172px;
+  }
+  .evolution-probabilities figure {
+    flex: none;
+    margin: 0;
+    border: 1px solid transparent;
+  }
+  .evolution-probabilities [data-current="true"] {
+    border-color: var(--foreground);
+  }
+  .evolution-current {
+    transition: left 180ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .evolution-current {
+      transition: none;
+    }
+  }
+  @media (max-height: 600px) {
+    #circuit-area > .state-evolution {
+      max-height: 26%;
+    }
+  }
+}

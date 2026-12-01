@@ -302,3 +302,47 @@ suite.test(
     });
   },
 );
+
+suite.test(
+  "wrapping in a loop refuses to take a control or an input from a gate left outside",
+  () => {
+    for (const cols of [
+      [["•", 1, "X"], ["H"]],
+      [["inputA1", "+=A1"], ["H"]],
+    ]) {
+      const { actions, shown } = setup({ cols });
+      actions.select({ colStart: 0, colEnd: 2, wireStart: 0, wireEnd: 1 });
+      assertThat(typeof actions.wrapInLoop().error).isEqualTo("string");
+      assertThat(shown()).isEqualTo({ cols });
+    }
+  },
+);
+
+suite.test(
+  "a loop around a single gate is named after it, and around several is a Subcircuit",
+  () => {
+    const { actions, shown } = setup({ cols: [["H"]] });
+    actions.select({ colStart: 0, colEnd: 1, wireStart: 0, wireEnd: 1 });
+    actions.wrapInLoop();
+    assertThat(shown()).isEqualTo({
+      cols: [
+        [
+          {
+            name: "H",
+            container: {
+              kind: "for-loop",
+              body: { cols: [["H"]] },
+              iterations: 2,
+              expanded: true,
+            },
+          },
+        ],
+      ],
+    });
+
+    const pair = setup({ cols: [["H"], ["X"]] });
+    pair.actions.selectAll();
+    pair.actions.wrapInLoop();
+    assertThat(pair.shown().cols[0][0].name).isEqualTo("Subcircuit");
+  },
+);

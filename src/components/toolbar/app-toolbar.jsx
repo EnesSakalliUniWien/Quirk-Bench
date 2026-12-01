@@ -38,6 +38,7 @@ const PANEL_GROUPS = Object.freeze([
     ["qubits", "qubits-button"],
     ["registers", "registers-button"],
     ["algebra", "algebra-button"],
+    ["loops", "loops-button"],
     ["tape", "tape-button"],
     ["export", "export-button"],
   ]),

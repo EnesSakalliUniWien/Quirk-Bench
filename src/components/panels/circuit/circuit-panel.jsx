@@ -1,7 +1,9 @@
+import { inspectCircuitGate } from "../../../state/circuitInspection.js";
 import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 
+import { CircuitEvolution } from "../shared/state-evolution.jsx";
 import { RenderCanvas } from "../../../draw/surface/RenderCanvas.jsx";
 import { startQuirk } from "../../../app/QuirkApp.js";
 import { setErrorBannerHost } from "../../../diagnostics/errorReporter.js";
@@ -47,6 +49,8 @@ function activateGate(found) {
     openComplexDisplay(found);
   } else if (found.gate.serializedId === "Bloch") {
     openBlochSphereView(found);
+  } else if (found.gate.knownCircuit) {
+    return inspectCircuitGate(found.col, found.row);
   } else {
     return false;
   }
@@ -168,6 +172,7 @@ function CircuitPanel() {
         {/* And the keyboard's cursor, with what the circuit says about itself. */}
         <CircuitCursor host={canvasDivRef} />
       </div>
+      <CircuitEvolution />
       <EmptyCircuitHint />
       <div id="circuit-overlay" ref={circuitOverlayRef} />
       {/* The error banner floats over the circuit; errorReporter.js fills it. */}
